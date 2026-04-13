@@ -6,43 +6,43 @@ A [Snap](https://snapcraft.io/) package for the [ISC Kea](https://www.isc.org/ke
 
 ```bash
 # Install from a locally-built snap
-sudo snap install kea_2.4.1_amd64.snap --dangerous
+sudo snap install dhcp-kea_2.4.1_amd64.snap --dangerous
 
 # Connect required interface for raw DHCP sockets
-sudo snap connect kea:network-control
+sudo snap connect dhcp-kea:network-control
 ```
 
 ## Services
 
 | Service          | Daemon          | Default state |
 |------------------|-----------------|---------------|
-| `kea.dhcp4`      | kea-dhcp4       | disabled      |
-| `kea.dhcp6`      | kea-dhcp6       | disabled      |
-| `kea.ctrl-agent` | kea-ctrl-agent  | disabled      |
-| `kea.ddns`       | kea-dhcp-ddns   | disabled      |
+| `dhcp-kea.dhcp4`      | kea-dhcp4       | disabled      |
+| `dhcp-kea.dhcp6`      | kea-dhcp6       | disabled      |
+| `dhcp-kea.ctrl-agent` | kea-ctrl-agent  | disabled      |
+| `dhcp-kea.ddns`       | kea-dhcp-ddns   | disabled      |
 
 Enable and start a service:
 
 ```bash
-sudo snap start --enable kea.dhcp4
+sudo snap start --enable dhcp-kea.dhcp4
 ```
 
 View logs:
 
 ```bash
-sudo snap logs kea.dhcp4
-sudo snap logs kea.dhcp4 -f   # follow mode
+sudo snap logs dhcp-kea.dhcp4
+sudo snap logs dhcp-kea.dhcp4 -f   # follow mode
 ```
 
 Stop or disable a service:
 
 ```bash
-sudo snap stop --disable kea.dhcp6
+sudo snap stop --disable dhcp-kea.dhcp6
 ```
 
 ## Configuration
 
-Configuration files are stored in **`/var/snap/kea/common/etc/kea/`** and are fully editable. Default configuration files are seeded on first install and preserved across snap refreshes.
+Configuration files are stored in **`/var/snap/dhcp-kea/common/etc/kea/`** and are fully editable. Default configuration files are seeded on first install and preserved across snap refreshes.
 
 | File | Purpose |
 |------|---------|
@@ -55,15 +55,15 @@ Configuration files are stored in **`/var/snap/kea/common/etc/kea/`** and are fu
 
 ```bash
 # Edit the DHCPv4 configuration
-sudo vi /var/snap/kea/common/etc/kea/kea-dhcp4.conf
+sudo vi /var/snap/dhcp-kea/common/etc/kea/kea-dhcp4.conf
 
 # Restart to apply changes
-sudo snap restart kea.dhcp4
+sudo snap restart dhcp-kea.dhcp4
 ```
 
 ### Example: Minimal DHCPv4 Setup
 
-Edit `/var/snap/kea/common/etc/kea/kea-dhcp4.conf` and configure an interface and subnet:
+Edit `/var/snap/dhcp-kea/common/etc/kea/kea-dhcp4.conf` and configure an interface and subnet:
 
 ```json
 {
@@ -94,35 +94,35 @@ Edit `/var/snap/kea/common/etc/kea/kea-dhcp4.conf` and configure an interface an
 
 ```bash
 # Reset all config files to snap defaults
-sudo kea.install-default-config --force
+sudo dhcp-kea.install-default-config --force
 
 # Restart services
-sudo snap restart kea.dhcp4
+sudo snap restart dhcp-kea.dhcp4
 ```
 
 ## Data Paths
 
 | Path | Purpose |
 |------|---------|
-| `/var/snap/kea/common/etc/kea/` | Configuration files |
-| `/var/snap/kea/common/var/lib/kea/` | Lease databases (CSV) |
-| `/var/snap/kea/common/var/log/kea/` | Log files (when file logging is configured) |
+| `/var/snap/dhcp-kea/common/etc/kea/` | Configuration files |
+| `/var/snap/dhcp-kea/common/var/lib/kea/` | Lease databases (CSV) |
+| `/var/snap/dhcp-kea/common/var/log/kea/` | Log files (when file logging is configured) |
 | `/tmp/kea/` (snap-private) | Runtime sockets, PID and lock files |
 
 ## Utilities
 
 ```bash
 # Database administration
-sudo kea.admin ...
+sudo dhcp-kea.admin ...
 
 # REST API shell client
-sudo kea.shell ...
+sudo dhcp-kea.shell ...
 
 # DHCP performance testing
-sudo kea.perfdhcp ...
+sudo dhcp-kea.perfdhcp ...
 
 # Lease file cleanup
-sudo kea.lfc ...
+sudo dhcp-kea.lfc ...
 ```
 
 ## Hook Libraries
@@ -130,7 +130,7 @@ sudo kea.lfc ...
 Kea hook libraries are available at:
 
 ```
-/snap/kea/current/usr/lib/x86_64-linux-gnu/kea/hooks/
+/snap/dhcp-kea/current/usr/lib/x86_64-linux-gnu/kea/hooks/
 ```
 
 Reference them in your configuration using the full snap path:
@@ -138,7 +138,7 @@ Reference them in your configuration using the full snap path:
 ```json
 "hooks-libraries": [
     {
-        "library": "/snap/kea/current/usr/lib/x86_64-linux-gnu/kea/hooks/libdhcp_lease_cmds.so"
+        "library": "/snap/dhcp-kea/current/usr/lib/x86_64-linux-gnu/kea/hooks/libdhcp_lease_cmds.so"
     }
 ]
 ```
@@ -163,7 +163,7 @@ Requires [snapcraft](https://snapcraft.io/docs/snapcraft-overview) and an LXD or
 Connect manually after install:
 
 ```bash
-sudo snap connect kea:network-control
+sudo snap connect dhcp-kea:network-control
 ```
 
 ## License

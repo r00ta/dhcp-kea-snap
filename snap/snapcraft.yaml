@@ -1,4 +1,4 @@
-name: kea
+name: dhcp-kea
 base: core24
 version: '2.4.1'
 summary: ISC Kea DHCP Server
@@ -15,33 +15,33 @@ description: |
   **Configuration**
 
   Configuration files are stored in:
-    /var/snap/kea/common/etc/kea/
+    /var/snap/dhcp-kea/common/etc/kea/
 
   After installation, edit the configuration files to match your network:
-    sudo vi /var/snap/kea/common/etc/kea/kea-dhcp4.conf
+    sudo vi /var/snap/dhcp-kea/common/etc/kea/kea-dhcp4.conf
 
   Then restart the desired service:
-    sudo snap restart kea.dhcp4
+    sudo snap restart dhcp-kea.dhcp4
 
   Lease databases are stored in:
-    /var/snap/kea/common/var/lib/kea/
+    /var/snap/dhcp-kea/common/var/lib/kea/
 
   Logs are written to stdout and can be viewed with:
-    sudo snap logs kea.dhcp4
+    sudo snap logs dhcp-kea.dhcp4
 
   **Services**
 
   All four daemons are packaged as snap services. By default only dhcp4
   is enabled. Enable others as needed:
-    sudo snap start --enable kea.dhcp6
-    sudo snap start --enable kea.ctrl-agent
-    sudo snap start --enable kea.ddns
+    sudo snap start --enable dhcp-kea.dhcp6
+    sudo snap start --enable dhcp-kea.ctrl-agent
+    sudo snap start --enable dhcp-kea.ddns
 
   **Administration**
 
   The kea-admin and kea-shell utilities are available as:
-    sudo kea.admin ...
-    sudo kea.shell ...
+    sudo dhcp-kea.admin ...
+    sudo dhcp-kea.shell ...
 
 grade: stable
 confinement: strict

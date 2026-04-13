@@ -7,8 +7,8 @@
 
 set -e
 
-CONFIG_DIR="${SNAP_COMMON:-/var/snap/kea/common}/etc/kea"
-DEFAULTS_DIR="${SNAP:-/snap/kea/current}/default-config"
+CONFIG_DIR="${SNAP_COMMON:-/var/snap/dhcp-kea/common}/etc/kea"
+DEFAULTS_DIR="${SNAP:-/snap/dhcp-kea/current}/default-config"
 
 FORCE=0
 if [ "$1" = "--force" ]; then
