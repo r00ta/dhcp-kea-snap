@@ -1,0 +1,14 @@
+#!/bin/sh
+# Snap configure hook: re-create runtime directories after reboot.
+# Also allows seeding new config files added in future snap versions.
+
+set -e
+
+CONFIG_DIR="$SNAP_COMMON/etc/kea"
+
+# Seed any new config files that were added in a snap refresh
+for conf in kea-dhcp4.conf kea-dhcp6.conf kea-ctrl-agent.conf kea-dhcp-ddns.conf; do
+    if [ ! -f "$CONFIG_DIR/$conf" ] && [ -f "$SNAP/default-config/$conf" ]; then
+        cp "$SNAP/default-config/$conf" "$CONFIG_DIR/$conf"
+    fi
+done

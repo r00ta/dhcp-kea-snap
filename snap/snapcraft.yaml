@@ -1,0 +1,181 @@
+name: kea
+base: core24
+version: '2.4.1'
+summary: ISC Kea DHCP Server
+description: |
+  Kea is an open-source, high-performance DHCP server from ISC (Internet
+  Systems Consortium). It supports DHCPv4, DHCPv6, and Dynamic DNS updates.
+
+  This snap packages the following Kea daemons:
+    - kea-dhcp4:      IPv4 DHCP server
+    - kea-dhcp6:      IPv6 DHCP server
+    - kea-ctrl-agent: REST API management agent
+    - kea-dhcp-ddns:  Dynamic DNS update service
+
+  **Configuration**
+
+  Configuration files are stored in:
+    /var/snap/kea/common/etc/kea/
+
+  After installation, edit the configuration files to match your network:
+    sudo vi /var/snap/kea/common/etc/kea/kea-dhcp4.conf
+
+  Then restart the desired service:
+    sudo snap restart kea.dhcp4
+
+  Lease databases are stored in:
+    /var/snap/kea/common/var/lib/kea/
+
+  Logs are written to stdout and can be viewed with:
+    sudo snap logs kea.dhcp4
+
+  **Services**
+
+  All four daemons are packaged as snap services. By default only dhcp4
+  is enabled. Enable others as needed:
+    sudo snap start --enable kea.dhcp6
+    sudo snap start --enable kea.ctrl-agent
+    sudo snap start --enable kea.ddns
+
+  **Administration**
+
+  The kea-admin and kea-shell utilities are available as:
+    sudo kea.admin ...
+    sudo kea.shell ...
+
+grade: stable
+confinement: strict
+license: MPL-2.0
+
+platforms:
+  amd64:
+    build-on: [amd64]
+    build-for: [amd64]
+
+layout:
+  /etc/kea:
+    bind: $SNAP_COMMON/etc/kea
+  /var/lib/kea:
+    bind: $SNAP_COMMON/var/lib/kea
+  /var/log/kea:
+    bind: $SNAP_COMMON/var/log/kea
+  /usr/lib/x86_64-linux-gnu/kea:
+    bind: $SNAP/usr/lib/x86_64-linux-gnu/kea
+  /usr/sbin/kea-lfc:
+    symlink: $SNAP/usr/sbin/kea-lfc
+
+apps:
+  dhcp4:
+    command: bin/run-dhcp4.sh
+    daemon: simple
+    install-mode: disable
+    restart-condition: on-failure
+    plugs:
+      - network
+      - network-bind
+      - network-control
+
+  dhcp6:
+    command: bin/run-dhcp6.sh
+    daemon: simple
+    install-mode: disable
+    restart-condition: on-failure
+    plugs:
+      - network
+      - network-bind
+      - network-control
+
+  ctrl-agent:
+    command: bin/run-ctrl-agent.sh
+    daemon: simple
+    install-mode: disable
+    restart-condition: on-failure
+    plugs:
+      - network
+      - network-bind
+
+  ddns:
+    command: bin/run-ddns.sh
+    daemon: simple
+    install-mode: disable
+    restart-condition: on-failure
+    plugs:
+      - network
+      - network-bind
+
+  admin:
+    command: usr/sbin/kea-admin
+    plugs:
+      - network
+
+  shell:
+    command: usr/sbin/kea-shell
+    plugs:
+      - network
+      - network-bind
+
+  perfdhcp:
+    command: usr/sbin/perfdhcp
+    plugs:
+      - network
+      - network-bind
+      - network-control
+
+  lfc:
+    command: usr/sbin/kea-lfc
+
+  install-default-config:
+    command: bin/install-default-config.sh
+
+parts:
+  kea:
+    plugin: nil
+    stage-packages:
+      - kea-dhcp4-server
+      - kea-dhcp6-server
+      - kea-ctrl-agent
+      - kea-dhcp-ddns-server
+      - kea-admin
+      - kea-common
+    override-stage: |
+      craftctl default
+      # Patch the hardcoded PID file directory from /run/kea to /tmp/kea.
+      # Both strings are exactly 8 bytes so the binary layout is preserved.
+      # In strict confinement /tmp is a private writable tmpfs for the snap.
+      for lib in \
+        "$CRAFT_STAGE/usr/lib/x86_64-linux-gnu/libkea-process.so.57.0.0" \
+        "$CRAFT_STAGE/usr/lib/x86_64-linux-gnu/libkea-log.so.48.0.0"; do
+        if [ -f "$lib" ]; then
+          python3 -c "
+      import sys
+      with open(sys.argv[1], 'rb') as f:
+          data = f.read()
+      data = data.replace(b'/run/kea', b'/tmp/kea')
+      with open(sys.argv[1], 'wb') as f:
+          f.write(data)
+      " "$lib"
+        fi
+      done
+
+  scripts:
+    plugin: dump
+    source: scripts/
+    organize:
+      install-default-config.sh: bin/install-default-config.sh
+      run-dhcp4.sh: bin/run-dhcp4.sh
+      run-dhcp6.sh: bin/run-dhcp6.sh
+      run-ctrl-agent.sh: bin/run-ctrl-agent.sh
+      run-ddns.sh: bin/run-ddns.sh
+    stage:
+      - bin/*
+
+  configs:
+    plugin: dump
+    source: configs/
+    organize:
+      kea-dhcp4.conf: default-config/kea-dhcp4.conf
+      kea-dhcp6.conf: default-config/kea-dhcp6.conf
+      kea-ctrl-agent.conf: default-config/kea-ctrl-agent.conf
+      kea-dhcp-ddns.conf: default-config/kea-dhcp-ddns.conf
+    stage:
+      - default-config/*
